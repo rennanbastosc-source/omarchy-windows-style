@@ -1,0 +1,30 @@
+# omarchy-windows-style — ambiente de desenvolvimento
+
+Responda em português (Brasil).
+
+## Como esta pasta está ligada ao sistema
+
+- `~/.config/omarchy/plugins/rennanbastosc.alttab` é um **link simbólico para esta pasta**: o shell do Omarchy roda o plugin direto daqui.
+- `~/.config/hypr/hyprland.lua` tem um bloco `-- omarchy-windows-style` (criado pelo `install.sh`) que faz `dofile` de `hypr/alttab-bindings.lua` e `hypr/maximize.lua` por esse link. Editar esses arquivos aqui é editar a config ao vivo.
+
+## Ciclo de trabalho
+
+1. Editar.
+2. `dev/reload.sh`: valida o plugin, recarrega o Hyprland e **reinicia o shell**. O plugin é um serviço (`keepLoaded`) e não recarrega sozinho ao salvar, mesmo que o log diga "Local plugin changed".
+3. `dev/test.sh`: regressão pelo IPC (troca de janelas e tamanhos). Precisa de 2 janelas ou mais abertas.
+4. `dev/look.sh`: print da tela do Alt+Tab. `dev/log.sh`: log do shell (erros de QML).
+
+## Pegadinhas já descobertas
+
+- Teclas simuladas (`wtype`) **não** acionam atalhos do Hyprland. Teste pelo IPC: `omarchy-shell rennanbastosc.alttab next|prev|commit|cancel`. Soltar o Alt de verdade só o usuário consegue testar.
+- O Hyprland só permite **uma janela maximizada por workspace** e passa esse estado ao focar, maximizar outra janela ou restaurar uma minimizada. Quem perde cai num tamanho antigo de quando estava lado a lado. Por isso existe o `hypr/maximize.lua`, que troca a maximização do Hyprland por um simples redimensionamento.
+- A config do Hyprland é em Lua (0.57). Os comandos são em Lua também: `hyprctl dispatch 'hl.dsp.focus({ window = "address:0x..." })'`.
+- Endereços: o Quickshell usa `HyprlandToplevel.address` sem `0x`, enquanto o `hyprctl` usa com `0x`. Normalize sempre (`normalizeAddress`).
+- Texto vindo de janelas (títulos) deve usar `textFormat: Text.PlainText`.
+- Nunca editar `/usr/share/omarchy/` (é do pacote). Ler pode.
+
+## Publicação
+
+- Remoto: https://github.com/rennanbastosc-source/omarchy-windows-style (público).
+- Só fazer push com o pedido do usuário.
+- Antes de commitar, rode `omarchy plugin validate .` e `dev/test.sh`.

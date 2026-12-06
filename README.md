@@ -34,8 +34,21 @@ omarchy plugin remove rennanbastosc.alttab
 | `hypr/alttab-bindings.lua` | Liga Alt+Tab, Shift+Alt+Tab e o soltar do Alt ao plugin |
 | `hypr/maximize.lua` | Maximizar estilo Windows em workspaces flutuantes |
 | `install.sh`, `uninstall.sh` | Ligam e desligam os arquivos `hypr/` na config do Hyprland |
+| `dev/` | Scripts de desenvolvimento: `reload.sh`, `test.sh`, `look.sh`, `log.sh` |
 
 Testado com Hyprland 0.57 (config em Lua) no Omarchy.
+
+## Desenvolvimento
+
+Para editar e ver o resultado na hora, ligue o plugin instalado a um clone:
+
+```bash
+git clone https://github.com/rennanbastosc-source/omarchy-windows-style.git ~/Documents/omarchy-windows-style
+ln -s ~/Documents/omarchy-windows-style ~/.config/omarchy/plugins/rennanbastosc.alttab
+~/Documents/omarchy-windows-style/install.sh
+```
+
+Depois de editar, rode `dev/reload.sh` (o shell precisa reiniciar para carregar o plugin) e `dev/test.sh`. Mais detalhes em [CLAUDE.md](CLAUDE.md).
 
 ## Licença
 
