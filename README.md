@@ -8,12 +8,29 @@ Ajustes estilo Windows para o [Omarchy](https://omarchy.org/) (Hyprland), para q
 
 ## Instalação
 
+Precisa do Omarchy com a config do Hyprland em Lua (testado com Hyprland 0.57). Rode no terminal:
+
 ```bash
 omarchy plugin add https://github.com/rennanbastosc-source/omarchy-windows-style.git --enable
 ~/.config/omarchy/plugins/rennanbastosc.alttab/install.sh
 ```
 
-O `install.sh` acrescenta um bloco de uma linha em `~/.config/hypr/hyprland.lua`, logo depois de `require("hypr.bindings")`. Antes de mudar, faz backup do arquivo ao lado dele. Depois recarrega o Hyprland e reinicia o shell do Omarchy.
+1. O primeiro comando baixa o plugin para `~/.config/omarchy/plugins/rennanbastosc.alttab` e o ativa no shell do Omarchy.
+2. O `install.sh` liga as funções no Hyprland. Ele acrescenta um bloco de uma linha em `~/.config/hypr/hyprland.lua`, logo depois de `require("hypr.bindings")`, e antes de mudar faz backup do arquivo ao lado dele (`hyprland.lua.bak.<número>`). No fim, recarrega o Hyprland e reinicia o shell do Omarchy (a barra pisca uma vez).
+
+Ao terminar, aparece `Pronto: ajustes estilo Windows ativos.` Para conferir, aperte Alt+Tab ou toque no Super.
+
+## Atualização
+
+```bash
+omarchy plugin update rennanbastosc.alttab
+~/.config/omarchy/plugins/rennanbastosc.alttab/install.sh
+```
+
+1. O `omarchy plugin update` mostra o que mudou e pergunta se quer aplicar.
+2. Rode o `install.sh` depois de **toda** atualização. Ele pode ser rodado quantas vezes quiser: se não houver nada para mudar, só recarrega o Hyprland e reinicia o shell, que é o necessário para carregar o código novo. Se você instalou uma versão antiga (que ainda não tinha o Super), ele também troca o bloco antigo do `hyprland.lua` pelo novo.
+
+Para ver qual versão está instalada: `git -C ~/.config/omarchy/plugins/rennanbastosc.alttab log --oneline -1`.
 
 ## Desinstalação
 
@@ -21,6 +38,13 @@ O `install.sh` acrescenta um bloco de uma linha em `~/.config/hypr/hyprland.lua`
 ~/.config/omarchy/plugins/rennanbastosc.alttab/uninstall.sh
 omarchy plugin remove rennanbastosc.alttab
 ```
+
+O `uninstall.sh` tira o bloco do `hyprland.lua` (com backup) e devolve o Alt+Tab, o maximizar e o Super ao padrão do Omarchy. O `omarchy plugin remove` apaga a pasta do plugin.
+
+## Problemas
+
+- **Alt+Tab ou Super não fazem nada:** rode o `install.sh` de novo e veja se ele mostra algum erro do Hyprland. Confira também se o plugin está ativo: `omarchy plugin list | grep alttab` deve dizer `enabled`.
+- **Quero desligar só uma função:** em `~/.config/omarchy/plugins/rennanbastosc.alttab/hypr/init.lua`, comente (com `--`) a linha da função e rode `hyprctl reload`. Antes de atualizar, desfaça essa mudança com `git -C ~/.config/omarchy/plugins/rennanbastosc.alttab checkout hypr/init.lua`; com ela, a atualização não consegue ser aplicada.
 
 ## Dicas
 
