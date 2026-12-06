@@ -18,12 +18,55 @@ local TITLEBAR_HEIGHT = 30
 
 local saved = {} -- endereço -> { x, y, w, h } antes de maximizar
 
-local function has_titlebar(window)
-  local class = (window.class or ""):lower()
-  for _, frameless in ipairs({ "chrom", "brave", "edge", "vivaldi", "helium" }) do
-    if class:find(frameless, 1, true) then
-      return false
+-- Navegadores Chromium só ganham a barra do Omarchy quando a opção "Usar barra
+-- de título e bordas do sistema" está ligada neles (regra "csd" do Omarchy).
+-- Classe da janela -> pasta de configuração do navegador, dentro de ~/.config.
+-- Web apps (chrome-<site>-<perfil>) não estão aqui: eles sempre têm a barra.
+local CHROMIUM_CONFIG = {
+  ["google-chrome"] = "google-chrome",
+  ["chrome"] = "google-chrome",
+  ["chromium"] = "chromium",
+  ["google-chromium"] = "chromium",
+  ["brave-browser"] = "BraveSoftware/Brave-Browser",
+  ["brave-origin"] = "BraveSoftware/Brave-Origin",
+  ["microsoft-edge"] = "microsoft-edge",
+  ["vivaldi-stable"] = "vivaldi",
+  ["helium"] = "net.imput.helium",
+}
+
+local function read_file(path)
+  local file = io.open(path, "r")
+  if not file then
+    return nil
+  end
+  local content = file:read("a")
+  file:close()
+  return content
+end
+
+-- A opção fica em cada perfil ("custom_chrome_frame": false = barra do
+-- sistema). Lida a cada maximizar, para valer na hora em que for trocada.
+local function uses_system_titlebar(config_dir)
+  local base = os.getenv("HOME") .. "/.config/" .. config_dir .. "/"
+  local profiles = { "Default" }
+  local local_state = read_file(base .. "Local State") or ""
+  local last_used = local_state:match('"last_used"%s*:%s*"([^"]+)"')
+  if last_used then
+    table.insert(profiles, 1, last_used)
+  end
+  for _, profile in ipairs(profiles) do
+    local prefs = read_file(base .. profile .. "/Preferences")
+    if prefs then
+      return prefs:find('"custom_chrome_frame"%s*:%s*false') ~= nil
     end
+  end
+  return false
+end
+
+local function has_titlebar(window)
+  local config_dir = CHROMIUM_CONFIG[(window.class or ""):lower()]
+  if config_dir then
+    return uses_system_titlebar(config_dir)
   end
   return true
 end
