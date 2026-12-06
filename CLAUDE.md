@@ -5,7 +5,8 @@ Responda em português (Brasil).
 ## Como esta pasta está ligada ao sistema
 
 - `~/.config/omarchy/plugins/rennanbastosc.alttab` é um **link simbólico para esta pasta**: o shell do Omarchy roda o plugin direto daqui.
-- `~/.config/hypr/hyprland.lua` tem um bloco `-- omarchy-windows-style` (criado pelo `install.sh`) que faz `dofile` de `hypr/alttab-bindings.lua` e `hypr/maximize.lua` por esse link. Editar esses arquivos aqui é editar a config ao vivo.
+- `~/.config/hypr/hyprland.lua` tem um bloco `-- omarchy-windows-style` (criado pelo `install.sh`) que faz `dofile` de `hypr/init.lua` por esse link. Editar esses arquivos aqui é editar a config ao vivo.
+- Cada função do Hyprland fica num arquivo próprio em `hypr/` e entra com um `dofile` no `hypr/init.lua`. Assim, uma função nova não exige rodar o `install.sh` de novo.
 
 ## Ciclo de trabalho
 
@@ -22,6 +23,7 @@ Responda em português (Brasil).
 - Endereços: o Quickshell usa `HyprlandToplevel.address` sem `0x`, enquanto o `hyprctl` usa com `0x`. Normalize sempre (`normalizeAddress`).
 - Texto vindo de janelas (títulos) deve usar `textFormat: Text.PlainText`.
 - Nunca editar `/usr/share/omarchy/` (é do pacote). Ler pode.
+- O Super sozinho usa um atalho de soltar (`release = true` em `SUPER + Super_L`). O Hyprland o ignora quando outra tecla ou botão é usado durante o aperto. A tela de apps é `omarchy-shell omarchy.dock apps` (abre e fecha).
 
 ## Publicação
 
