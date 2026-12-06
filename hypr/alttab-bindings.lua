@@ -1,18 +1,18 @@
 -- Alt+Tab estilo Windows (plugin rennanbastosc.alttab): todas as janelas de
 -- todos os workspaces, da mais recente para a mais antiga. Soltar o Alt confirma.
-o.rebind("ALT + TAB", "Trocar de janela (estilo Windows)", { ipc = "rennanbastosc.alttab.next" })
-o.rebind("ALT + SHIFT + TAB", "Trocar de janela, voltando (estilo Windows)", { ipc = "rennanbastosc.alttab.prev" })
+--
+-- Os atalhos vão pelos atalhos globais que o plugin registra (GlobalShortcut no
+-- Service.qml): chegam na hora e na ordem, sem abrir um processo por tecla.
+o.rebind("ALT + TAB", "Trocar de janela (estilo Windows)", hl.dsp.global("rennanbastosc-alttab:next"))
+o.rebind("ALT + SHIFT + TAB", "Trocar de janela, voltando (estilo Windows)", hl.dsp.global("rennanbastosc-alttab:prev"))
 
 -- Soltar o Alt confirma a troca.
 --
--- Cada aviso ao plugin é um comando separado (omarchy-shell), que leva uns
--- 65 ms para chegar. Num Alt+Tab bem rápido, o "soltou o Alt" pode chegar ANTES
--- do "apertou Tab": o plugin ainda não estava aberto, ignora a confirmação, e
--- logo depois abre a tela e fica parado esperando. Por isso o soltar do Alt é
--- acompanhado aqui, pelo evento de teclado, e a confirmação é mandada de novo
--- um pouco depois, desde que o Alt continue solto (se você já começou outro
--- Alt+Tab, não confirma por engano). Confirmar com o plugin fechado não faz
--- nada, então as repetições são inofensivas.
+-- O soltar do Alt é acompanhado pelo evento de teclado. Se a confirmação se
+-- perder (por exemplo, a tela abriu no exato momento em que o Alt foi solto),
+-- ela é mandada de novo um pouco depois, desde que o Alt continue solto: se você
+-- já começou outro Alt+Tab, não confirma por engano. Confirmar com o plugin
+-- fechado não faz nada, então as repetições são inofensivas.
 --
 -- Os eventos de tecla chegam duas vezes (teclado virtual do fcitx5), então o
 -- estado é guardado por tecla e as ações só acontecem na mudança de estado.
@@ -29,7 +29,7 @@ local function alt_held()
 end
 
 local function commit()
-  hl.exec_cmd("omarchy-shell rennanbastosc.alttab commit")
+  hl.dispatch(hl.dsp.global("rennanbastosc-alttab:commit"))
 end
 
 hl.on("input.keyboard.key", function(keycode, _, state)

@@ -246,7 +246,7 @@ Item {
   // A quick tap never flashes the overlay.
   Timer {
     id: showDelay
-    interval: 140
+    interval: 100
     repeat: false
     onTriggered: {
       if (!root.active) return
@@ -273,6 +273,30 @@ Item {
     function prev(): void { root.step(-1) }
     function commit(): void { root.commit() }
     function cancel(): void { root.cancel() }
+  }
+
+  // Atalhos globais: o Hyprland avisa o plugin direto, sem abrir um processo
+  // omarchy-shell a cada tecla (~65 ms cada), e os avisos chegam na ordem.
+  // hypr/alttab-bindings.lua liga Alt+Tab, Alt+Shift+Tab e o soltar do Alt a eles.
+  GlobalShortcut {
+    appid: "rennanbastosc-alttab"
+    name: "next"
+    description: "Alt+Tab: next window"
+    onPressed: root.step(1)
+  }
+
+  GlobalShortcut {
+    appid: "rennanbastosc-alttab"
+    name: "prev"
+    description: "Alt+Tab: previous window"
+    onPressed: root.step(-1)
+  }
+
+  GlobalShortcut {
+    appid: "rennanbastosc-alttab"
+    name: "commit"
+    description: "Alt+Tab: switch to the selected window"
+    onPressed: root.commit()
   }
 
   OverlayWindow {
