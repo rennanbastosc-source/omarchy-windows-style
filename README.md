@@ -1,0 +1,42 @@
+# omarchy-windows-style
+
+Ajustes estilo Windows para o [Omarchy](https://omarchy.org/) (Hyprland), para quem está vindo do Windows:
+
+- **Alt+Tab com todas as janelas.** Mostra as janelas de **todos os workspaces**, da usada mais recentemente para a menos recente, com miniaturas. Um toque rápido volta para a janela anterior. Segurando o Alt, cada Tab avança (Shift+Tab volta), e soltar o Alt vai para a janela escolhida, trocando de workspace se precisar. Janelas minimizadas também aparecem e voltam ao serem escolhidas.
+- **Maximizar que mantém o tamanho.** O "maximizado" do Hyprland só permite uma janela maximizada por workspace e passa esse estado de uma janela para outra, então as janelas mudam de tamanho sozinhas. Aqui, em workspaces flutuantes, maximizar (botão □, duplo clique na barra de título, Super+Alt+F) só faz a janela ocupar a tela. Maximizar de novo devolve o tamanho e a posição de antes. Várias janelas podem ficar maximizadas ao mesmo tempo.
+
+## Instalação
+
+```bash
+omarchy plugin add https://github.com/rennanbastosc-source/omarchy-windows-style.git --enable
+~/.config/omarchy/plugins/rennanbastosc.alttab/install.sh
+```
+
+O `install.sh` acrescenta duas linhas em `~/.config/hypr/hyprland.lua`, logo depois de `require("hypr.bindings")`. Antes de mudar, faz backup do arquivo ao lado dele. Depois recarrega o Hyprland e reinicia o shell do Omarchy.
+
+## Desinstalação
+
+```bash
+~/.config/omarchy/plugins/rennanbastosc.alttab/uninstall.sh
+omarchy plugin remove rennanbastosc.alttab
+```
+
+## Dicas
+
+- Navegadores Chromium (Chrome, Brave, Edge) ficam sem a barra de título do Omarchy, porque desenham o próprio cabeçalho. Para ter minimizar, maximizar e fechar neles, ative "Usar barra de título e bordas do sistema" em `chrome://settings/appearance`.
+- O plugin é um serviço do shell: depois de editar os arquivos dele, rode `omarchy restart shell`.
+
+## Arquivos
+
+| Arquivo | O que faz |
+|---|---|
+| `manifest.json`, `Service.qml`, `i18n/` | Plugin do shell do Omarchy: a tela do Alt+Tab |
+| `hypr/alttab-bindings.lua` | Liga Alt+Tab, Shift+Alt+Tab e o soltar do Alt ao plugin |
+| `hypr/maximize.lua` | Maximizar estilo Windows em workspaces flutuantes |
+| `install.sh`, `uninstall.sh` | Ligam e desligam os arquivos `hypr/` na config do Hyprland |
+
+Testado com Hyprland 0.57 (config em Lua) no Omarchy.
+
+## Licença
+
+MIT

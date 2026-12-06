@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "rennanbastosc.alttab",
+  "name": "Alt+Tab",
+  "version": "1.0.0",
+  "author": "rennanbastosc",
+  "description": "Windows-style Alt+Tab: every window on every workspace, most recently used first, with previews",
+  "kinds": ["service"],
+  "keepLoaded": true,
+  "entryPoints": { "service": "Service.qml" }
+}
