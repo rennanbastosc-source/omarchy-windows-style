@@ -24,6 +24,7 @@ Responda em português (Brasil).
 - Texto vindo de janelas (títulos) deve usar `textFormat: Text.PlainText`.
 - Nunca editar `/usr/share/omarchy/` (é do pacote). Ler pode.
 - O Super sozinho **não** funciona com atalho de soltar (`release = true` em `SUPER + Super_L`): ele não dispara. O `hypr/super-apps.lua` usa o evento `hl.on("input.keyboard.key", function(keycode, _, state))`, com keycodes xkb (Super_L = 133). Cada tecla chega **duas vezes** (teclado virtual do fcitx5), então a lógica precisa ser idempotente. A tela de apps é `omarchy-shell omarchy.dock apps` (abre e fecha).
+- `hl.get_windows()` vem em ordem de empilhamento (a última é a de cima). O `hypr/raise-on-focus.lua` usa isso para saber se o foco veio do mouse (janela de cima embaixo do cursor) ou de um programa. Testar pela linha de comando: `hyprctl eval '...'` roda Lua, mas não mostra retorno; escreva num arquivo.
 - `wtype` usa um keymap próprio (as teclas chegam como keycode 9), então não serve para testar teclas reais pelo keycode.
 
 ## Publicação

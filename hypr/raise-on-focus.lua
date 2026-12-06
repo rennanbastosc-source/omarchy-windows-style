@@ -1,27 +1,42 @@
--- Janela que recebe o foco por um programa vem para a frente, como no Windows.
+-- Janela que recebe o foco por um programa vem para a frente, como no Windows,
+-- e o cursor do mouse fica onde está.
 --
 -- Ao clicar num link, o Omarchy foca o navegador (omarchy-hyprland-focus-app),
 -- e o mesmo vale para notificações e outros atalhos. Em workspaces flutuantes,
--- focar não traz a janela para a frente: o cursor pula para o centro dela, mas
--- ela continua atrás da janela de antes.
+-- focar não traz a janela para a frente, e o Hyprland ainda leva o cursor para
+-- o centro dela. Aqui o cursor não é mais levado (cursor.no_warps) e a janela
+-- focada vem para a frente.
 --
 -- Não dá para subir toda janela que ganha foco: com o foco seguindo o mouse,
 -- só passar o cursor por cima de outra janela já a focaria e a traria para a
--- frente. A diferença está no cursor: quando um programa foca uma janela, o
--- Hyprland leva o cursor exatamente para o centro dela. Então a janela só sobe
--- se, logo depois de ganhar o foco, o cursor estiver no centro dela.
+-- frente. Mas o foco pelo mouse sempre vai para a janela de cima, embaixo do
+-- cursor. Então a janela só sobe se, ao ganhar o foco, ela NÃO for a janela de
+-- cima embaixo do cursor: aí o foco veio de outro lugar.
+
+hl.config({ cursor = { no_warps = true } })
 
 local CHECK_DELAY_MS = 30
-local TOLERANCE = 2
 
-local function cursor_at_center(window)
+local function contains(window, point)
+  return window.at and window.size
+    and point.x >= window.at.x and point.x < window.at.x + window.size.x
+    and point.y >= window.at.y and point.y < window.at.y + window.size.y
+end
+
+-- hl.get_windows() vem na ordem de empilhamento: a última é a de cima.
+local function top_window_under_cursor()
   local cursor = hl.get_cursor_pos()
-  if not cursor or not window.at or not window.size then
-    return false
+  if not cursor then
+    return nil
   end
-  local cx = window.at.x + window.size.x / 2
-  local cy = window.at.y + window.size.y / 2
-  return math.abs(cursor.x - cx) <= TOLERANCE and math.abs(cursor.y - cy) <= TOLERANCE
+  local windows = hl.get_windows()
+  for i = #windows, 1, -1 do
+    local w = windows[i]
+    if w.mapped and w.visible and not w.hidden and contains(w, cursor) then
+      return w
+    end
+  end
+  return nil
 end
 
 hl.on("window.active", function(window)
@@ -34,7 +49,8 @@ hl.on("window.active", function(window)
     if not current or current.address ~= address or not current.floating then
       return
     end
-    if cursor_at_center(current) then
+    local under = top_window_under_cursor()
+    if not under or under.address ~= current.address then
       hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = current }))
     end
   end, { type = "oneshot", timeout = CHECK_DELAY_MS })
