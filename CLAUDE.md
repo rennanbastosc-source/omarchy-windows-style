@@ -23,7 +23,8 @@ Responda em português (Brasil).
 - Endereços: o Quickshell usa `HyprlandToplevel.address` sem `0x`, enquanto o `hyprctl` usa com `0x`. Normalize sempre (`normalizeAddress`).
 - Texto vindo de janelas (títulos) deve usar `textFormat: Text.PlainText`.
 - Nunca editar `/usr/share/omarchy/` (é do pacote). Ler pode.
-- O Super sozinho usa um atalho de soltar (`release = true` em `SUPER + Super_L`). O Hyprland o ignora quando outra tecla ou botão é usado durante o aperto. A tela de apps é `omarchy-shell omarchy.dock apps` (abre e fecha).
+- O Super sozinho **não** funciona com atalho de soltar (`release = true` em `SUPER + Super_L`): ele não dispara. O `hypr/super-apps.lua` usa o evento `hl.on("input.keyboard.key", function(keycode, _, state))`, com keycodes xkb (Super_L = 133). Cada tecla chega **duas vezes** (teclado virtual do fcitx5), então a lógica precisa ser idempotente. A tela de apps é `omarchy-shell omarchy.dock apps` (abre e fecha).
+- `wtype` usa um keymap próprio (as teclas chegam como keycode 9), então não serve para testar teclas reais pelo keycode.
 
 ## Publicação
 
