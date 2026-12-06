@@ -6,10 +6,6 @@
 o.rebind("ALT + TAB", "Trocar de janela (estilo Windows)", hl.dsp.global("rennanbastosc-alttab:next"))
 o.rebind("ALT + SHIFT + TAB", "Trocar de janela, voltando (estilo Windows)", hl.dsp.global("rennanbastosc-alttab:prev"))
 
--- A tela do Alt+Tab aparece e some na hora, sem a animação de fade das camadas
--- do Hyprland (que leva uns 300 ms), como no Windows.
-hl.layer_rule({ match = { namespace = "^rennanbastosc-alttab$" }, no_anim = true })
-
 -- Soltar o Alt confirma a troca.
 --
 -- O soltar do Alt é acompanhado pelo evento de teclado. Se a confirmação se
