@@ -39,3 +39,68 @@ hl.on("window.active", function(window)
     end
   end, { type = "oneshot", timeout = CHECK_DELAY_MS })
 end)
+
+-- Link que cai em outra janela do mesmo navegador.
+--
+-- O Omarchy foca a janela do navegador usada por último, mas o navegador põe o
+-- link na janela que ele quer (outra janela dele, às vezes criada na hora) e só
+-- a marca como "urgente". O foco fica na janela errada, que pode até ser um web
+-- app, porque web apps rodam dentro do navegador. Então: se uma janela fica
+-- urgente logo depois de outra janela do MESMO programa (mesmo processo)
+-- ganhar o foco, o foco passa para a urgente e ela vem para a frente. Avisos de
+-- outros programas (Slack, WhatsApp de outro navegador...) continuam só como
+-- aviso, sem roubar o foco.
+
+-- O aviso de urgente pode chegar antes ou depois do foco do Omarchy, então
+-- vale nas duas ordens, dentro de uma janela curta de tempo.
+
+local WINDOW_MS = 2000
+
+local function expire_later(slot)
+  slot.generation = (slot.generation or 0) + 1
+  local mine = slot.generation
+  hl.timer(function()
+    if slot.generation == mine then
+      slot.pid, slot.address = nil, nil
+    end
+  end, { type = "oneshot", timeout = WINDOW_MS })
+end
+
+local recent_focus = {}  -- última janela que ganhou foco: { pid, address }
+local recent_urgent = {} -- última janela que ficou urgente: { pid, address }
+
+local function bring(address)
+  local window = hl.get_window("address:" .. address)
+  if not window then
+    return
+  end
+  hl.dispatch(hl.dsp.focus({ window = window }))
+  hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = window }))
+end
+
+hl.on("window.active", function(window)
+  if not window or not window.pid then
+    return
+  end
+  if recent_urgent.pid == window.pid and recent_urgent.address ~= window.address then
+    local target = recent_urgent.address
+    recent_urgent.pid, recent_urgent.address = nil, nil
+    bring(target)
+    return
+  end
+  recent_focus.pid, recent_focus.address = window.pid, window.address
+  expire_later(recent_focus)
+end)
+
+hl.on("window.urgent", function(window)
+  if not window or not window.pid then
+    return
+  end
+  if recent_focus.pid == window.pid and recent_focus.address ~= window.address then
+    recent_focus.pid, recent_focus.address = nil, nil
+    bring(window.address)
+    return
+  end
+  recent_urgent.pid, recent_urgent.address = window.pid, window.address
+  expire_later(recent_urgent)
+end)
