@@ -246,7 +246,7 @@ Item {
   // A quick tap never flashes the overlay.
   Timer {
     id: showDelay
-    interval: 100
+    interval: 50
     repeat: false
     onTriggered: {
       if (!root.active) return
