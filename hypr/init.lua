@@ -5,4 +5,5 @@ local dir = os.getenv("HOME") .. "/.config/omarchy/plugins/rennanbastosc.alttab/
 dofile(dir .. "alttab-bindings.lua") -- Alt+Tab com todas as janelas
 dofile(dir .. "maximize.lua")        -- maximizar que mantém o tamanho
 dofile(dir .. "super-apps.lua")      -- Super sozinho abre/fecha a tela de apps
-dofile(dir .. "raise-on-focus.lua")  -- janela focada por link/notificação vem para a frente
+dofile(dir .. "click-to-focus.lua")  -- foco só muda ao clicar (não ao passar o mouse)
+dofile(dir .. "raise-on-focus.lua")  -- janela focada por clique/link/notificação vem para a frente

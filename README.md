@@ -5,7 +5,8 @@ Ajustes estilo Windows para o [Omarchy](https://omarchy.org/) (Hyprland), para q
 - **Alt+Tab com todas as janelas.** Mostra as janelas de **todos os workspaces**, da usada mais recentemente para a menos recente, com miniaturas. Um toque rápido volta para a janela anterior. Segurando o Alt, cada Tab avança (Shift+Tab volta), e soltar o Alt vai para a janela escolhida, trocando de workspace se precisar. Janelas minimizadas também aparecem e voltam ao serem escolhidas.
 - **Maximizar que mantém o tamanho.** O "maximizado" do Hyprland só permite uma janela maximizada por workspace e passa esse estado de uma janela para outra, então as janelas mudam de tamanho sozinhas. Aqui, em workspaces flutuantes, maximizar (botão □, duplo clique na barra de título, Super+Alt+F) só faz a janela ocupar a tela. Maximizar de novo devolve o tamanho e a posição de antes. Várias janelas podem ficar maximizadas ao mesmo tempo.
 - **Super abre os apps.** Tocar e soltar só o Super abre e fecha a tela de apps do Omarchy (a mesma de Super+Alt+Espaço), como o menu Iniciar. Super com qualquer outra tecla, ou arrastando janela, continua funcionando como antes.
-- **Janela aberta por link vem para a frente.** Ao clicar num link, numa notificação ou em algo que abre outra janela, o Omarchy foca essa janela mas a deixa atrás da atual. Aqui ela vem para a frente, como no Windows. Só passar o mouse por cima de uma janela continua sem trazê-la para a frente. Se o navegador abrir o link numa janela diferente da que o Omarchy focou (outra janela dele, ou quando o foco ia parar num web app), o foco vai para a janela onde o link abriu.
+- **Foco só ao clicar.** Passar o mouse por cima de outra janela não muda mais o foco nem traz janelas para a frente sozinho — é preciso clicar para focar e subir a janela, mantendo a rolagem do mouse sobre janelas inativas (como no Windows).
+- **Janela aberta por link vem para a frente.** Ao clicar num link, numa notificação ou em algo que abre outra janela, o Omarchy foca essa janela mas a deixa atrás da atual. Aqui ela vem para a frente, como no Windows. Se o navegador abrir o link numa janela diferente da que o Omarchy focou (outra janela dele, ou quando o foco ia parar num web app), o foco vai para a janela onde o link abriu.
 - **O mouse não se move sozinho.** O Omarchy leva o cursor para o centro de toda janela que recebe foco sem ser pelo mouse: ao clicar num link, numa notificação, ao trocar de janela ou de workspace pelo teclado. Aqui o cursor fica sempre onde você deixou, como no Windows.
 
 ## Instalação
@@ -62,7 +63,8 @@ O `uninstall.sh` tira o bloco do `hyprland.lua` (com backup) e devolve o Alt+Tab
 | `hypr/alttab-bindings.lua` | Liga Alt+Tab, Shift+Alt+Tab e o soltar do Alt ao plugin |
 | `hypr/maximize.lua` | Maximizar estilo Windows em workspaces flutuantes |
 | `hypr/super-apps.lua` | Super sozinho abre/fecha a tela de apps |
-| `hypr/raise-on-focus.lua` | Janela focada por link ou notificação vem para a frente; o cursor não é mais levado ao centro da janela |
+| `hypr/click-to-focus.lua` | Foco só muda ao clicar (mantém rolagem ao passar o mouse) |
+| `hypr/raise-on-focus.lua` | Janela focada por clique, link ou notificação vem para a frente; o cursor não é mais levado ao centro da janela |
 | `install.sh`, `uninstall.sh` | Ligam e desligam o `hypr/init.lua` na config do Hyprland. Para atualizar uma instalação antiga, rode o `install.sh` de novo |
 | `dev/` | Scripts de desenvolvimento: `reload.sh`, `test.sh`, `look.sh`, `log.sh` |
 

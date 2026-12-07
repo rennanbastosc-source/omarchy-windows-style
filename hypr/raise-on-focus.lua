@@ -1,26 +1,33 @@
--- Janela que recebe o foco por um programa vem para a frente, como no Windows,
--- e o cursor do mouse fica onde está.
+-- Janela que recebe o foco vem para a frente, como no Windows, e o cursor do
+-- mouse fica onde está.
 --
--- Ao clicar num link, o Omarchy foca o navegador (omarchy-hyprland-focus-app),
--- e o mesmo vale para notificações e outros atalhos. Em workspaces flutuantes,
--- focar não traz a janela para a frente, e o Hyprland ainda leva o cursor para
--- o centro dela. Aqui o cursor não é mais levado (cursor.no_warps) e a janela
--- focada vem para a frente.
+-- Com click-to-focus (click-to-focus.lua), passar o mouse por cima de uma
+-- janela não muda o foco, então toda janela flutuante que recebe foco (clique,
+-- Alt+Tab, link ou notificação) pode subir para a frente.
 --
--- Não dá para subir toda janela que ganha foco: com o foco seguindo o mouse,
--- só passar o cursor por cima de outra janela já a focaria e a traria para a
--- frente. Mas o foco pelo mouse sempre vai para a janela de cima, embaixo do
--- cursor. Então a janela só sobe se, ao ganhar o foco, ela NÃO for a janela de
--- cima embaixo do cursor: aí o foco veio de outro lugar.
+-- Se o usuário desligar o click-to-focus (follow_mouse == 1), só passar o
+-- cursor por cima de outra janela já a focaria. Nesse modo, a janela só sobe
+-- se, ao ganhar o foco, ela NÃO for a janela de cima embaixo do cursor
+-- (incluindo borda e barra de título, para não subir ao passar pela moldura).
 
 hl.config({ cursor = { no_warps = true } })
 
 local CHECK_DELAY_MS = 30
+local TITLEBAR_HEIGHT = 30
+
+local function frame_padding(window)
+  local border = (hl.get_config("general.border_size") or 0) + (hl.get_config("general.extend_border_grab_area") or 0)
+  local titlebar = (window.floating and o.has_tag(window, "omarchy-titlebar")) and TITLEBAR_HEIGHT or 0
+  return border, border + titlebar
+end
 
 local function contains(window, point)
-  return window.at and window.size
-    and point.x >= window.at.x and point.x < window.at.x + window.size.x
-    and point.y >= window.at.y and point.y < window.at.y + window.size.y
+  if not window.at or not window.size then
+    return false
+  end
+  local side, top = frame_padding(window)
+  return point.x >= window.at.x - side and point.x < window.at.x + window.size.x + side
+    and point.y >= window.at.y - top and point.y < window.at.y + window.size.y + side
 end
 
 -- hl.get_windows() vem na ordem de empilhamento: a última é a de cima.
@@ -39,6 +46,14 @@ local function top_window_under_cursor()
   return nil
 end
 
+local function should_raise(current)
+  if hl.get_config("input.follow_mouse") ~= 1 then
+    return true
+  end
+  local under = top_window_under_cursor()
+  return not under or under.address ~= current.address
+end
+
 hl.on("window.active", function(window)
   if not window or not window.address then
     return
@@ -46,11 +61,13 @@ hl.on("window.active", function(window)
   local address = window.address
   hl.timer(function()
     local current = hl.get_active_window()
-    if not current or current.address ~= address or not current.floating then
+    if not current or current.address ~= address or not current.floating or not current.visible then
       return
     end
-    local under = top_window_under_cursor()
-    if not under or under.address ~= current.address then
+    if current.workspace and current.workspace.id < 1 then
+      return
+    end
+    if should_raise(current) then
       hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = current }))
     end
   end, { type = "oneshot", timeout = CHECK_DELAY_MS })
