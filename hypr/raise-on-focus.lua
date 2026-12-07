@@ -60,6 +60,9 @@ end
 -- resolve, então as outras do mesmo workspace descem para o fundo.
 local function lower_others(current)
   local ws = current.workspace and current.workspace.id
+  if not ws then
+    return -- workspace especial (id nil): nil == nil pegaria as minimizadas
+  end
   for _, w in ipairs(hl.get_windows()) do
     if w.address ~= current.address and not w.pinned and w.workspace and w.workspace.id == ws then
       hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom", window = w }))
@@ -84,7 +87,9 @@ hl.on("window.active", function(window)
     if not current.floating then
       return
     end
-    if current.workspace and current.workspace.id < 1 then
+    -- Workspaces especiais (special:minimized...) vêm com id nil.
+    local ws = current.workspace and current.workspace.id
+    if not ws or ws < 1 then
       return
     end
     if should_raise(current) then

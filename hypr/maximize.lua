@@ -131,9 +131,15 @@ local function toggle(window)
 end
 
 hl.on("window.fullscreen", function(window)
+  -- O endereço é lido agora: dentro do timer o objeto da janela pode já não
+  -- valer (janela fechada ou recriada) e os campos dele viram nil.
+  local address = window and window.address
+  if not address then
+    return
+  end
   -- Deixa o Hyprland terminar de aplicar o estado antes de mexer nele.
   hl.timer(function()
-    local current = hl.get_window("address:" .. window.address)
+    local current = hl.get_window("address:" .. address)
     if not current or not current.floating or (current.fullscreen or 0) ~= 1 then
       return
     end
@@ -141,7 +147,7 @@ hl.on("window.fullscreen", function(window)
     hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset", window = current }))
 
     hl.timer(function()
-      local w = hl.get_window("address:" .. window.address)
+      local w = hl.get_window("address:" .. address)
       if w and (w.fullscreen or 0) == 0 then
         toggle(w)
       end
