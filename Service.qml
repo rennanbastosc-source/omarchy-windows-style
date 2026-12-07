@@ -198,6 +198,8 @@ Item {
       if (!c || !c.address) continue
       var address = normalizeAddress(c.address)
       if (!/^0x[0-9a-f]+$/.test(address)) continue
+      // Minimized meanwhile (minimize-fullscreen.lua): leave it be.
+      if (c.workspace && String(c.workspace.name).indexOf("special:") === 0) continue
       var want = root.expectedStates[address]
       var have = typeof c.fullscreen === "number" ? c.fullscreen : 0
       if (want === undefined || want === have) continue

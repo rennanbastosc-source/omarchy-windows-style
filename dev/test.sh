@@ -4,7 +4,7 @@
 # Precisa de pelo menos 2 janelas abertas no workspace atual.
 set -uo pipefail
 
-sizes() { hyprctl clients -j | jq -c '[.[] | select(.workspace.id >= 1) | {c: .class, a: .address, s: .size, f: .fullscreen}] | sort_by(.a)'; }
+sizes() { hyprctl clients -j | jq -c '[.[] | select(.workspace.id >= 1 or .workspace.name == "special:minimized") | {c: .class, a: .address, s: .size, f: .fullscreen}] | sort_by(.a)'; }
 active() { hyprctl activewindow -j | jq -r .address; }
 ipc() { omarchy-shell rennanbastosc.alttab "$1"; }
 
