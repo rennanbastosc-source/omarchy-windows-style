@@ -54,6 +54,19 @@ local function should_raise(current)
   return not under or under.address ~= current.address
 end
 
+-- Janela em tela cheia que ganha o foco (Alt+Tab, clique) fica na frente de
+-- tudo. Janelas que subiram enquanto ela estava em tela cheia ficam por cima
+-- dela e pegam os cliques, mesmo com o foco nela; subir a própria janela não
+-- resolve, então as outras do mesmo workspace descem para o fundo.
+local function lower_others(current)
+  local ws = current.workspace and current.workspace.id
+  for _, w in ipairs(hl.get_windows()) do
+    if w.address ~= current.address and not w.pinned and w.workspace and w.workspace.id == ws then
+      hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom", window = w }))
+    end
+  end
+end
+
 hl.on("window.active", function(window)
   if not window or not window.address then
     return
@@ -61,7 +74,14 @@ hl.on("window.active", function(window)
   local address = window.address
   hl.timer(function()
     local current = hl.get_active_window()
-    if not current or current.address ~= address or not current.floating or not current.visible then
+    if not current or current.address ~= address or not current.visible then
+      return
+    end
+    if (current.fullscreen or 0) > 0 then
+      lower_others(current)
+      return
+    end
+    if not current.floating then
       return
     end
     if current.workspace and current.workspace.id < 1 then
