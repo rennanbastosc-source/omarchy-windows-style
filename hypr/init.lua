@@ -8,3 +8,4 @@ dofile(dir .. "super-apps.lua")      -- Super sozinho abre/fecha a tela de apps
 dofile(dir .. "click-to-focus.lua")  -- foco só muda ao clicar (não ao passar o mouse)
 dofile(dir .. "raise-on-focus.lua")  -- janela focada por clique/link/notificação vem para a frente
 dofile(dir .. "minimize-fullscreen.lua") -- app em tela cheia minimiza ao perder o foco
+dofile(dir .. "show-desktop.lua")    -- mostrar área de trabalho (ícone no dock)

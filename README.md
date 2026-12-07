@@ -8,6 +8,8 @@ Ajustes estilo Windows para o [Omarchy](https://omarchy.org/) (Hyprland), para q
 - **Foco só ao clicar.** Passar o mouse por cima de outra janela não muda mais o foco nem traz janelas para a frente sozinho — é preciso clicar para focar e subir a janela, mantendo a rolagem do mouse sobre janelas inativas (como no Windows).
 - **Janela aberta por link vem para a frente.** Ao clicar num link, numa notificação ou em algo que abre outra janela, o Omarchy foca essa janela mas a deixa atrás da atual. Aqui ela vem para a frente, como no Windows. Se o navegador abrir o link numa janela diferente da que o Omarchy focou (outra janela dele, ou quando o foco ia parar num web app), o foco vai para a janela onde o link abriu.
 - **O mouse não se move sozinho.** O Omarchy leva o cursor para o centro de toda janela que recebe foco sem ser pelo mouse: ao clicar num link, numa notificação, ao trocar de janela ou de workspace pelo teclado. Aqui o cursor fica sempre onde você deixou, como no Windows.
+- **Tela cheia como no Windows.** Um app em tela cheia (como um jogo) fica na frente das outras janelas quando volta a ter foco, e é minimizado quando o foco vai para outra janela, deixando o dock livre. Ele volta em tela cheia pelo Alt+Tab ou pelo dock.
+- **Mostrar área de trabalho.** Um ícone fixado no dock minimiza todas as janelas do workspace com um clique e as traz de volta com outro, como o botão do canto da barra de tarefas do Windows. Se outra janela for aberta ou focada no meio tempo, o clique seguinte minimiza de novo. O ícone segue as cores do tema; para tirá-lo do dock, use o botão direito nele.
 
 ## Instalação
 
@@ -65,6 +67,8 @@ O `uninstall.sh` tira o bloco do `hyprland.lua` (com backup) e devolve o Alt+Tab
 | `hypr/super-apps.lua` | Super sozinho abre/fecha a tela de apps |
 | `hypr/click-to-focus.lua` | Foco só muda ao clicar (mantém rolagem ao passar o mouse) |
 | `hypr/raise-on-focus.lua` | Janela focada por clique, link ou notificação vem para a frente; o cursor não é mais levado ao centro da janela |
+| `hypr/minimize-fullscreen.lua` | App em tela cheia minimiza ao perder o foco |
+| `hypr/show-desktop.lua`, `applications/`, `icons/` | Mostrar área de trabalho: a função, o atalho fixado no dock e o ícone (template nas cores do tema) |
 | `install.sh`, `uninstall.sh` | Ligam e desligam o `hypr/init.lua` na config do Hyprland. Para atualizar uma instalação antiga, rode o `install.sh` de novo |
 | `dev/` | Scripts de desenvolvimento: `reload.sh`, `test.sh`, `look.sh`, `log.sh` |
 

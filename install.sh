@@ -34,6 +34,26 @@ else
   echo "Configurado em $HYPR_CONF (backup ao lado)."
 fi
 
+# Botão "Mostrar área de trabalho" no dock: o atalho de app e o ícone, este
+# desenhado nas cores do tema em todos os conjuntos de ícones do Omarchy.
+SHOW_DESKTOP="rennanbastosc-show-desktop"
+APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+first_time=0
+[[ -e "$APPS_DIR/$SHOW_DESKTOP.desktop" ]] || first_time=1
+mkdir -p "$APPS_DIR"
+ln -sfn "$PLUGIN_DIR/applications/$SHOW_DESKTOP.desktop" "$APPS_DIR/$SHOW_DESKTOP.desktop"
+sets=(original)
+for dir in "${OMARCHY_PATH:-/usr/share/omarchy}"/icons/*/; do sets+=("$(basename "$dir")"); done
+for set in "${sets[@]}"; do
+  mkdir -p "$HOME/.config/omarchy/icons/$set"
+  ln -sfn "$PLUGIN_DIR/icons/$SHOW_DESKTOP.svg.tpl" "$HOME/.config/omarchy/icons/$set/$SHOW_DESKTOP.svg.tpl"
+done
+omarchy-theme-set-icons >/dev/null 2>&1 || true
+# Fixa no dock só na primeira instalação: se você tirar, continua fora.
+if (( first_time )); then
+  omarchy dock pin "$SHOW_DESKTOP" >/dev/null 2>&1 || true
+fi
+
 omarchy plugin enable "$PLUGIN_ID" >/dev/null 2>&1 || true
 hyprctl reload >/dev/null
 errors=$(hyprctl configerrors)

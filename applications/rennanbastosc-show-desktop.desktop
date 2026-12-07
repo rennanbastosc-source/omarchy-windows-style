@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Show Desktop
+Name[pt_BR]=Mostrar área de trabalho
+Name[pt]=Mostrar área de trabalho
+Comment=Minimize every window on the workspace; click again to bring them back
+Comment[pt_BR]=Minimiza todas as janelas do workspace; clique de novo para trazê-las de volta
+Comment[pt]=Minimiza todas as janelas do workspace; clique de novo para trazê-las de volta
+Exec=hyprctl eval "rennanbastosc_show_desktop()"
+Icon=rennanbastosc-show-desktop
+Terminal=false
+Categories=Utility;
+StartupNotify=false
