@@ -9,3 +9,4 @@ dofile(dir .. "click-to-focus.lua")  -- foco só muda ao clicar (não ao passar 
 dofile(dir .. "raise-on-focus.lua")  -- janela focada por clique/link/notificação vem para a frente
 dofile(dir .. "minimize-fullscreen.lua") -- app em tela cheia minimiza ao perder o foco
 dofile(dir .. "show-desktop.lua")    -- mostrar área de trabalho (ícone no dock)
+dofile(dir .. "minimized-animation.lua") -- minimizadas não voltam deslocadas
