@@ -10,6 +10,7 @@ Ajustes estilo Windows para o [Omarchy](https://omarchy.org/) (Hyprland), para q
 - **O mouse não se move sozinho.** O Omarchy leva o cursor para o centro de toda janela que recebe foco sem ser pelo mouse: ao clicar num link, numa notificação, ao trocar de janela ou de workspace pelo teclado. Aqui o cursor fica sempre onde você deixou, como no Windows.
 - **Tela cheia como no Windows.** Um app em tela cheia (como um jogo) fica na frente das outras janelas quando volta a ter foco, e é minimizado quando o foco vai para outra janela, deixando o dock livre. Ele volta em tela cheia pelo Alt+Tab ou pelo dock.
 - **Mostrar área de trabalho.** Um ícone fixado no dock minimiza todas as janelas do workspace com um clique e as traz de volta com outro, como o botão do canto da barra de tarefas do Windows. Se outra janela for aberta ou focada no meio tempo, o clique seguinte minimiza de novo. O ícone segue as cores do tema; para tirá-lo do dock, use o botão direito nele.
+- **Fonte Geist Mono e emojis 3D.** Os terminais do Omarchy (Ghostty, foot, Alacritty, Kitty) passam a usar a Geist Mono (versão Nerd Font, com os ícones do prompt), e os emojis do sistema todo passam a ser os Noto 3D, com volume e sombra. Se o [herdr](https://herdr.dev) estiver instalado, ele recebe a mesma fonte. A fonte só é trocada na primeira instalação: se depois você escolher outra com `omarchy font set`, as atualizações não mexem nela. A regra dos emojis fica em `~/.config/fontconfig/conf.d/`, onde o `omarchy font set` não apaga.
 
 ## Instalação
 
@@ -22,6 +23,8 @@ omarchy plugin add https://github.com/rennanbastosc-source/omarchy-windows-style
 
 1. O primeiro comando baixa o plugin para `~/.config/omarchy/plugins/rennanbastosc.alttab` e o ativa no shell do Omarchy.
 2. O `install.sh` liga as funções no Hyprland. Ele acrescenta um bloco de uma linha em `~/.config/hypr/hyprland.lua`, logo depois de `require("hypr.bindings")`, e antes de mudar faz backup do arquivo ao lado dele (`hyprland.lua.bak.<número>`). No fim, recarrega o Hyprland e reinicia o shell do Omarchy (a barra pisca uma vez).
+
+Na primeira instalação ele também instala os pacotes `otf-geist-mono-nerd` e `noto-fonts-emoji-3d` (pede a senha do `sudo` se faltar algum) e troca a fonte. O Ghostty só carrega a fonte nova depois que **todas** as janelas dele são fechadas e abertas de novo.
 
 Ao terminar, aparece `Pronto: ajustes estilo Windows ativos.` Para conferir, aperte Alt+Tab ou toque no Super.
 
@@ -44,7 +47,7 @@ Para ver qual versão está instalada: `git -C ~/.config/omarchy/plugins/rennanb
 omarchy plugin remove rennanbastosc.alttab
 ```
 
-O `uninstall.sh` tira o bloco do `hyprland.lua` (com backup) e devolve o Alt+Tab, o maximizar e o Super ao padrão do Omarchy. O `omarchy plugin remove` apaga a pasta do plugin.
+O `uninstall.sh` tira o bloco do `hyprland.lua` (com backup) e devolve o Alt+Tab, o maximizar e o Super ao padrão do Omarchy. Também tira a regra dos emojis 3D e devolve as fontes que você usava antes de instalar (no Omarchy e no herdr). Os pacotes de fonte continuam instalados. O `omarchy plugin remove` apaga a pasta do plugin.
 
 ## Problemas
 
@@ -69,6 +72,7 @@ O `uninstall.sh` tira o bloco do `hyprland.lua` (com backup) e devolve o Alt+Tab
 | `hypr/raise-on-focus.lua` | Janela focada por clique, link ou notificação vem para a frente; o cursor não é mais levado ao centro da janela |
 | `hypr/minimize-fullscreen.lua` | App em tela cheia minimiza ao perder o foco |
 | `hypr/show-desktop.lua`, `applications/`, `icons/` | Mostrar área de trabalho: a função, o atalho fixado no dock e o ícone (template nas cores do tema) |
+| `fontconfig/` | Regra que faz os emojis Noto 3D vencerem os chapados (ligada em `~/.config/fontconfig/conf.d/`) |
 | `install.sh`, `uninstall.sh` | Ligam e desligam o `hypr/init.lua` na config do Hyprland. Para atualizar uma instalação antiga, rode o `install.sh` de novo |
 | `dev/` | Scripts de desenvolvimento: `reload.sh`, `test.sh`, `look.sh`, `log.sh` |
 

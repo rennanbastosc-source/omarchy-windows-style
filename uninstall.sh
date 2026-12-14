@@ -23,5 +23,26 @@ for link in "$HOME"/.config/omarchy/icons/*/"$SHOW_DESKTOP.svg.tpl"; do
 done
 omarchy-theme-set-icons >/dev/null 2>&1 || true
 
+# Fonte e emojis: tira a regra dos emojis 3D e devolve as fontes de antes.
+rm -f "$HOME/.config/fontconfig/conf.d/60-omarchy-windows-style-emoji.conf"
+fc-cache >/dev/null 2>&1 || true
+STATE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-windows-style/fonte-anterior"
+HERDR_SETTINGS="$HOME/.config/herdr-app/settings.json"
+if [[ -f "$STATE_FILE" ]]; then
+  old_font=$(sed -n 's/^omarchy=//p' "$STATE_FILE")
+  old_herdr=$(sed -n 's/^herdr=//p' "$STATE_FILE")
+  if [[ -n "$old_font" ]]; then omarchy font set "$old_font" >/dev/null 2>&1 || true; fi
+  if [[ -f "$HERDR_SETTINGS" ]] && grep -q '^herdr=' "$STATE_FILE"; then
+    if [[ -n "$old_herdr" ]]; then
+      jq --arg f "$old_herdr" '.font = $f' "$HERDR_SETTINGS" > "$HERDR_SETTINGS.tmp"
+    else
+      jq 'del(.font)' "$HERDR_SETTINGS" > "$HERDR_SETTINGS.tmp"
+    fi
+    mv "$HERDR_SETTINGS.tmp" "$HERDR_SETTINGS"
+  fi
+  rm -f "$STATE_FILE"
+  echo "Fontes de antes devolvidas${old_font:+ ($old_font)}."
+fi
+
 omarchy plugin disable rennanbastosc.alttab >/dev/null 2>&1 || true
 echo "Para apagar o plugin também: omarchy plugin remove rennanbastosc.alttab"
