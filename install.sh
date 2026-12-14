@@ -54,6 +54,31 @@ if (( first_time )); then
   omarchy dock pin "$SHOW_DESKTOP" >/dev/null 2>&1 || true
 fi
 
+# Fonte e emojis: Geist Mono nos terminais (e no herdr, se houver) e emojis
+# Noto 3D em todo o sistema. A regra dos emojis vale sempre; a fonte só é
+# trocada na primeira instalação, para não desfazer uma escolha sua depois.
+FONT="GeistMono Nerd Font"
+HERDR_FONT="Geist Mono" # a do herdr já vem embutida nele
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-windows-style"
+HERDR_SETTINGS="$HOME/.config/herdr-app/settings.json"
+omarchy pkg add otf-geist-mono-nerd noto-fonts-emoji-3d
+mkdir -p "$HOME/.config/fontconfig/conf.d"
+ln -sfn "$PLUGIN_DIR/fontconfig/60-omarchy-windows-style-emoji.conf" "$HOME/.config/fontconfig/conf.d/60-omarchy-windows-style-emoji.conf"
+fc-cache >/dev/null 2>&1 || true
+if [[ ! -f "$STATE_DIR/fonte-anterior" ]]; then
+  mkdir -p "$STATE_DIR"
+  {
+    echo "omarchy=$(omarchy font current 2>/dev/null || true)"
+    if [[ -f "$HERDR_SETTINGS" ]]; then echo "herdr=$(jq -r '.font // empty' "$HERDR_SETTINGS")"; fi
+  } > "$STATE_DIR/fonte-anterior"
+  omarchy font set "$FONT" >/dev/null
+  if [[ -f "$HERDR_SETTINGS" ]]; then
+    cp "$HERDR_SETTINGS" "$HERDR_SETTINGS.bak.$(date +%s)"
+    jq --arg f "$HERDR_FONT" '.font = $f' "$HERDR_SETTINGS" > "$HERDR_SETTINGS.tmp" && mv "$HERDR_SETTINGS.tmp" "$HERDR_SETTINGS"
+  fi
+  echo "Fonte $FONT aplicada. Feche todas as janelas do terminal e abra de novo para ver."
+fi
+
 omarchy plugin enable "$PLUGIN_ID" >/dev/null 2>&1 || true
 hyprctl reload >/dev/null
 errors=$(hyprctl configerrors)
