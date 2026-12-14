@@ -41,6 +41,14 @@ Item {
   readonly property int tileWidth: thumbWidth + tilePadding * 2
   readonly property int tileHeight: thumbHeight + tilePadding * 3 + Style.font.body * 2 + Style.space(6)
 
+  // Tira emojis e símbolos do título (o ✳ e o ◐ que o Claude Code põe, um 🐍...).
+  // Eles vêm da fonte de emoji, e com a Noto 3D a linha do Qt fica com uns 200px
+  // de altura: a legenda saía do quadro e caía em cima da fileira de baixo.
+  function cleanTitle(title, appClass) {
+    var t = String(title || "").replace(/[\u2190-\u2BFF\uFE0F\u200D\u20E3]|[\uD83C-\uD83E][\uDC00-\uDFFF]/g, "").replace(/\s+/g, " ").trim()
+    return (t || String(appClass || "")).slice(0, 300)
+  }
+
   function normalizeAddress(address) {
     var a = String(address || "").trim().toLowerCase()
     if (a && a.indexOf("0x") !== 0) a = "0x" + a
@@ -102,7 +110,7 @@ Item {
       out.push({
         address: normalizeAddress(c.address),
         appClass: String(c["class"] || c.initialClass || "").slice(0, 200),
-        title: String(c.title || c["class"] || "").slice(0, 300),
+        title: root.cleanTitle(c.title, c["class"]),
         workspace: wsName.slice(0, 40),
         workspaceId: c.workspace && typeof c.workspace.id === "number" ? c.workspace.id : -1,
         fullscreen: typeof c.fullscreen === "number" ? c.fullscreen : 0,
@@ -440,8 +448,12 @@ Item {
 
                 Column {
                   width: label.width - appIcon.width - label.spacing
+                  // Altura fixa e corte: proteção caso algum emoji escape do
+                  // cleanTitle() e faça a linha crescer (ver cleanTitle).
                   Text {
                     width: parent.width
+                    height: Math.ceil(Style.font.body * 1.35)
+                    clip: true
                     textFormat: Text.PlainText
                     text: tile.modelData.title
                     elide: Text.ElideRight
